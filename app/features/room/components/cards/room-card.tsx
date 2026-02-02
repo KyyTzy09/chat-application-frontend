@@ -1,22 +1,29 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { defaultImage } from "shared/constants/image-default";
 import { RoomTypeEnum } from "shared/enums/room-type";
 import type { RoomType } from "shared/types/room-type";
 import RoomLastChatSection from "../section/room-lastchat-section";
 import { motion } from "motion/react";
 import type { AliasType } from "shared/types/alias-type";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface RoomCardProps {
   data:
-    | {
-        room: RoomType;
-        user?: AliasType;
-      }[]
-    | [];
+  | {
+    room: RoomType;
+    user?: AliasType;
+  }[]
+  | [];
 }
 
 export default function RoomCard({ data }: RoomCardProps) {
   const params = useParams<{ roomId: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const handleClick = (roomId: string) => {
+    navigate(`/chat/${roomId}`)  }
+
   return (
     <div className="flex flex-col items-center justify-start w-full h-full gap-2">
       {data?.map(({ room, user }, index) => {
@@ -29,8 +36,8 @@ export default function RoomCard({ data }: RoomCardProps) {
             transition={{ duration: 0.5 }}
           >
             {" "}
-            <Link
-              to={`/chat/${room.roomId}`}
+            <button
+              onClick={() => handleClick(room.roomId)}
               key={index}
               className="flex w-full h-full gap-2"
             >
@@ -46,7 +53,7 @@ export default function RoomCard({ data }: RoomCardProps) {
                 />
               </section>
               <RoomLastChatSection room={room!} alias={user!} />
-            </Link>
+            </button>
           </motion.div>
         );
       })}
